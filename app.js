@@ -18,8 +18,12 @@ class App {
       name: ''
     };
 
-    this.siteVersion = 'gwjh-2026-v1';
+    this.siteVersion = 'gwjh-2026-v2';
     this.pendingSubmissionKey = 'gwjh_pending_submissions_v1';
+    this.sectionNames = {
+      1: ['實戰情境挑戰', 'PAPA 分類挑戰', '單元評量'],
+      2: ['媒體與廣告立場', '新聞偏頗分析', '網路謠言查核', '完成總結']
+    };
 
     this.readPanels = {
       course1: [false, false, false, false, false, false],
@@ -354,6 +358,37 @@ class App {
     return this.sendSubmission(payload);
   }
 
+  submitProgressCheckpoint(courseId, secIndex) {
+    const total = this.progress[`course${courseId}`].length;
+    const completed = this.progress[`course${courseId}`].filter(Boolean).length;
+    const courseName = courseId === 1
+      ? '課程一：社會議題與安全防護'
+      : '課程二：媒體識讀與真偽查核';
+    const activityName = this.sectionNames[courseId][secIndex] || `活動 ${secIndex + 1}`;
+    const settings = this.googleSheetsSettings;
+
+    if (!settings.webAppUrl || settings.webAppUrl === "YOUR_APPS_SCRIPT_URL_HERE") {
+      return Promise.resolve({ queued: true });
+    }
+
+    const payload = {
+      action: 'checkpoint',
+      submissionId: `${this.siteVersion}-${this.studentInfo.classNum}-${this.studentInfo.seatNum}-c${courseId}-s${secIndex + 1}`,
+      submittedAt: new Date().toISOString(),
+      classNum: this.studentInfo.classNum,
+      seatNum: this.studentInfo.seatNum,
+      course: courseName,
+      activityIndex: String(secIndex + 1),
+      activityName,
+      progress: `${completed}/${total}`,
+      status: completed === total ? '課程已完成' : '進行中',
+      siteVersion: this.siteVersion,
+      recordType: 'checkpoint'
+    };
+    this.queueSubmission(payload);
+    return this.sendSubmission(payload);
+  }
+
   createSubmissionId(courseName) {
     const normalizedCourse = courseName.includes('課程一') ? 'c1' : courseName.includes('課程二') ? 'c2' : 'other';
     return `${this.siteVersion}-${this.studentInfo.classNum}-${this.studentInfo.seatNum}-${normalizedCourse}-${Date.now()}`;
@@ -394,7 +429,10 @@ class App {
     .then(result => {
       if (!result.ok) throw new Error(result.message || '收件端拒絕資料');
       this.removePendingSubmission(payload.submissionId);
-      this.showToastNotification(`成果已送出，繳交編號：${payload.submissionId}`, 'success');
+      const message = payload.recordType === 'checkpoint'
+        ? '這個活動的進度已記錄。'
+        : `成果已送出，繳交編號：${payload.submissionId}`;
+      this.showToastNotification(message, 'success');
       return result;
     })
     .catch(err => {
@@ -538,6 +576,8 @@ class App {
       if (sidebarItems[secIndex]) {
         sidebarItems[secIndex].classList.add('complete');
       }
+
+      this.submitProgressCheckpoint(courseId, secIndex);
       
       // Check for Course 1 complete
       if (this.progress.course1.every(val => val === true)) {
@@ -561,6 +601,8 @@ class App {
       if (sidebarItems[secIndex]) {
         sidebarItems[secIndex].classList.add('complete');
       }
+
+      this.submitProgressCheckpoint(courseId, secIndex);
       
       // Check for Course 2 complete
       if (this.progress.course2.every(val => val === true)) {

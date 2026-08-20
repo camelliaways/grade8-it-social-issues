@@ -1,12 +1,18 @@
 const SHEETS = Object.freeze({
   roster: '學生名冊',
   submissions: '作答明細',
+  progress: '學習進度',
   settings: '設定'
 });
 
 const SUBMISSION_HEADERS = [
   '伺服器時間', '學生送出時間', '繳交編號', '學期', '課次', '班級', '座號',
   '學生代碼', '學生姓名', '課程', '作答次數', '成績摘要', '答錯明細', '網站版本'
+];
+
+const PROGRESS_HEADERS = [
+  '最後更新時間', '學生送出時間', '進度編號', '學期', '課次', '班級', '座號',
+  '學生代碼', '學生姓名', '課程', '活動順序', '活動名稱', '課程進度', '狀態', '網站版本'
 ];
 
 /**
@@ -29,6 +35,12 @@ function setupWorkbook() {
   if (submissions.getLastRow() === 0) {
     submissions.getRange(1, 1, 1, SUBMISSION_HEADERS.length).setValues([SUBMISSION_HEADERS]);
     submissions.setFrozenRows(1);
+  }
+
+  const progress = getOrCreateSheet_(spreadsheet, SHEETS.progress);
+  if (progress.getLastRow() === 0) {
+    progress.getRange(1, 1, 1, PROGRESS_HEADERS.length).setValues([PROGRESS_HEADERS]);
+    progress.setFrozenRows(1);
   }
 
   const settings = getOrCreateSheet_(spreadsheet, SHEETS.settings);
@@ -66,10 +78,13 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     const p = e && e.parameter ? e.parameter : {};
-    if (String(p.action || '') !== 'submit') throw new Error('不支援的操作。');
+    const action = String(p.action || '');
+    if (!['submit', 'checkpoint'].includes(action)) throw new Error('不支援的操作。');
 
     const payload = validateSubmission_(p);
     const spreadsheet = openWorkbook_();
+    if (action === 'checkpoint') return saveCheckpoint_(spreadsheet, payload, p);
+
     const sheet = spreadsheet.getSheetByName(SHEETS.submissions);
     if (!sheet) throw new Error('尚未執行 setupWorkbook。');
 
@@ -97,6 +112,30 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (_) {}
   }
+}
+
+function saveCheckpoint_(spreadsheet, payload, raw) {
+  const sheet = spreadsheet.getSheetByName(SHEETS.progress);
+  if (!sheet) throw new Error('尚未建立學習進度工作表，請重新執行 setupWorkbook。');
+
+  const rosterEntry = findRosterEntry_(spreadsheet, payload.classNum, payload.seatNum);
+  if (!rosterEntry) throw new Error('班級或座號不在啟用名冊中，請告知老師。');
+
+  const settings = readSettings_(spreadsheet);
+  const row = [
+    new Date(), payload.submittedAt, payload.submissionId,
+    settings['學期'] || '', settings['課次'] || '',
+    payload.classNum, payload.seatNum, `${payload.classNum}-${payload.seatNum}`,
+    rosterEntry.name, payload.course, clean_(raw.activityIndex, 8),
+    clean_(raw.activityName, 100), clean_(raw.progress, 20),
+    clean_(raw.status, 30), payload.siteVersion
+  ];
+
+  const existingRow = findSubmissionRow_(sheet, payload.submissionId);
+  if (existingRow) sheet.getRange(existingRow, 1, 1, row.length).setValues([row]);
+  else sheet.appendRow(row);
+
+  return json_({ ok: true, checkpoint: true, updated: Boolean(existingRow), submissionId: payload.submissionId });
 }
 
 function getPublicRoster_() {
