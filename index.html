@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>國中資訊科技：資訊科技的社會議題與媒體識讀</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Canvas Confetti Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body class="dark-theme">
+  <!-- Dynamic Glowing Background Shapes -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-glow bg-glow-3"></div>
+
+  <!-- Main Container -->
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo" onclick="app.goDashboard()">
+        <i class="fa-solid fa-graduation-cap logo-icon"></i>
+        <div class="logo-text">
+          <h1>資訊與社會</h1>
+          <span>國中資訊科技 2上 互動教學網</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <button class="nav-btn active" id="btn-nav-dashboard" onclick="app.goDashboard()">
+          <i class="fa-solid fa-chart-simple"></i> 學習大廳
+        </button>
+        <button class="nav-btn" id="btn-nav-teacher" onclick="app.showTeacherConsole()">
+          <i class="fa-solid fa-chalkboard-user"></i> 教師主控台
+        </button>
+        <div class="student-info-header" onclick="app.showStudentModal()">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span id="header-student-name">載入中...</span>
+        </div>
+        <div class="overall-progress-wrapper">
+          <div class="progress-info">
+            <span class="progress-label">學習進度</span>
+            <span class="progress-percent" id="overall-progress-text">0%</span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="overall-progress-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Content Sections -->
+    <main class="app-main">
+      <!-- Dashboard View -->
+      <section id="view-dashboard" class="view-section active">
+        <div class="dashboard-hero">
+          <h2>歡迎來到資訊科技與社會議題互動教學網！</h2>
+          <p>在這裡，你將透過豐富的情境模擬、分類遊戲、新聞分析與事實查核工具，掌握數位世界必備的安全防護與媒體識讀素養。</p>
+        </div>
+
+        <div class="course-cards-container">
+          <!-- Course Card 1 -->
+          <div class="course-card glass-card" id="card-course-1" onclick="app.startCourse(1)">
+            <div class="card-image-banner">
+              <img src="assets/internet_addiction.jpg" alt="資訊科技的社會議題">
+            </div>
+            <div class="card-badge"><i class="fa-solid fa-shield-halved"></i> 單元 1-1</div>
+            <div class="card-icon"><i class="fa-solid fa-user-shield"></i></div>
+            <h3>課程一：資訊科技的社會議題</h3>
+            <p>探討網路成癮、網路霸凌、網路交友、網路詐騙、AI深偽與資訊安全，進行實戰選擇與PAPA分類挑戰。</p>
+            <div class="card-meta">
+              <span class="card-duration"><i class="fa-regular fa-clock"></i> 約 20 分鐘</span>
+              <span class="card-status" id="c1-status-badge"><i class="fa-regular fa-circle"></i> 未開始</span>
+            </div>
+            <div class="card-progress-bar"><div id="c1-progress-fill" style="width: 0%"></div></div>
+          </div>
+
+          <!-- Course Card 2 -->
+          <div class="course-card glass-card" id="card-course-2" onclick="app.startCourse(2)">
+            <div class="card-image-banner">
+              <img src="assets/media_literacy.jpg" alt="媒體識讀與真偽查核">
+            </div>
+            <div class="card-badge"><i class="fa-solid fa-glasses"></i> 單元 1-2</div>
+            <div class="card-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+            <h3>課程二：媒體識讀與真偽查核</h3>
+            <p>學習分析媒體商業立場、偏頗新聞形容詞標記、辨識通訊軟體網路謠言，並學會使用 Google 事實查核工具。</p>
+            <div class="card-meta">
+              <span class="card-duration"><i class="fa-regular fa-clock"></i> 約 20 分鐘</span>
+              <span class="card-status" id="c2-status-badge"><i class="fa-regular fa-circle"></i> 未開始</span>
+            </div>
+            <div class="card-progress-bar"><div id="c2-progress-fill" style="width: 0%"></div></div>
+          </div>
+        </div>
+
+        <!-- Dashboard Achievements -->
+        <div class="dashboard-achievements glass-card">
+          <div class="achievements-title">
+            <i class="fa-solid fa-trophy text-amber"></i> <h3>獲得榮譽徽章</h3>
+          </div>
+          <div class="badges-grid">
+            <div class="badge-item locked" id="badge-c1-complete">
+              <div class="badge-icon"><i class="fa-solid fa-shield-cat"></i></div>
+              <div class="badge-name">資安守護者</div>
+              <div class="badge-desc">完成課程一全部單元</div>
+            </div>
+            <div class="badge-item locked" id="badge-papa-master">
+              <div class="badge-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+              <div class="badge-name">分類大師</div>
+              <div class="badge-desc">完成 PAPA 分類挑戰</div>
+            </div>
+            <div class="badge-item locked" id="badge-c2-complete">
+              <div class="badge-icon"><i class="fa-solid fa-eye"></i></div>
+              <div class="badge-name">真相破譯家</div>
+              <div class="badge-desc">完成課程二全部單元</div>
+            </div>
+            <div class="badge-item locked" id="badge-rumor-buster">
+              <div class="badge-icon"><i class="fa-solid fa-ghost"></i></div>
+              <div class="badge-name">謠言終結者</div>
+              <div class="badge-desc">完成網路謠言查核挑戰</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Course 1 View -->
+      <section id="view-course-1" class="view-section">
+        <div class="course-layout">
+          <!-- Course Sidebar / Steps -->
+          <aside class="course-sidebar glass-card">
+            <div class="sidebar-header">
+              <button class="back-btn" onclick="app.goDashboard()">
+                <i class="fa-solid fa-arrow-left"></i> 返回大廳
+              </button>
+              <h4>單元 1-1：安全議題</h4>
+            </div>
+            <ul class="steps-list" id="c1-steps">
+              <li class="step-item active" onclick="course1.switchSection(0)">
+                <span class="step-num">1</span>
+                <span class="step-title">互動情境決策模擬</span>
+                <i class="fa-solid fa-chevron-right step-arrow"></i>
+              </li>
+              <li class="step-item" onclick="course1.switchSection(1)">
+                <span class="step-num">2</span>
+                <span class="step-title">PAPA 資訊安全分類</span>
+                <i class="fa-solid fa-chevron-right step-arrow"></i>
+              </li>
+              <li class="step-item" onclick="course1.switchSection(2)">
+                <span class="step-num">3</span>
+                <span class="step-title">單元學習評量測驗</span>
+                <i class="fa-solid fa-chevron-right step-arrow"></i>
+              </li>
+            </ul>
+          </aside>
+
+          <!-- Course Content Area -->
+          <div class="course-content-pane glass-card">
+            <!-- Section 1.1: Scenario Simulator -->
+            <div class="pane-section active" id="c1-sec-0">
+              <div class="section-header">
+                <h2><i class="fa-solid fa-masks-theater text-cyan"></i> 互動情境決策模擬</h2>
+                <p>在網路世界中，我們常面臨各種誘惑與潛在風險。請閱讀生活中的網路情境，並為主角做出正確的決策！</p>
+              </div>
+              <div class="scenario-simulator-card">
+                <div class="scenario-progress">進度：第 <span id="scen-current">1</span> / <span id="scen-total">7</span> 題</div>
+                <div class="scenario-body">
+                  <div class="scenario-icon-wrapper" id="scen-icon">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                  </div>
+                  <div class="scenario-main-content">
+                    <h3 id="scen-title">載入中...</h3>
+                    <p id="scen-desc">請稍候，正在載入情境...</p>
+                    <div class="scenario-image-wrapper hidden" id="scen-image-box">
+                      <img src="" id="scen-img" alt="情境插圖">
+                    </div>
+                  </div>
+                </div>
+                <div class="scenario-options" id="scen-options"></div>
+                <div class="scenario-feedback hidden" id="scen-feedback">
+                  <div class="feedback-status"></div>
+                  <p class="feedback-text"></p>
+                  <button class="action-btn" id="btn-next-scen">下一步驟 <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 1.2: PAPA Sorter -->
+            <div class="pane-section" id="c1-sec-1">
+              <div class="section-header">
+                <h2><i class="fa-solid fa-scale-unbalanced-flip text-purple"></i> PAPA 資訊安全分類挑戰</h2>
+                <p>資訊倫理的四大議題簡稱 PAPA：隱私權 (Privacy)、正確性 (Accuracy)、所有權 (Property)、可接近性 (Accessibility)。請點擊下方對應按鈕分類卡片中的案例。</p>
+              </div>
+
+              <div class="papa-instructions">
+                <div class="papa-intro-grid">
+                  <div class="papa-intro-card">
+                    <h4>P - Privacy (隱私權)</h4>
+                    <p>保護個人私密資料不受侵犯，包括收集、監控及存取限制。</p>
+                  </div>
+                  <div class="papa-intro-card">
+                    <h4>A - Accuracy (正確性)</h4>
+                    <p>確保資料的真實性與正確無誤，防範假訊息與數據竄改。</p>
+                  </div>
+                  <div class="papa-intro-card">
+                    <h4>P - Property (所有權)</h4>
+                    <p>涉及智慧財產權與專利版權，不抄襲、不盜版與合理使用。</p>
+                  </div>
+                  <div class="papa-intro-card">
+                    <h4>A - Accessibility (可接近性)</h4>
+                    <p>任何人皆有權利使用與獲取資訊，消除數位落差與資源限制。</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="papa-game-container">
+                <div class="papa-card-wrapper">
+                  <div class="papa-card glass-card" id="papa-card">
+                    <span class="papa-card-hint"><i class="fa-solid fa-hand-pointer"></i> 點擊下方對應的四大倫理按鈕來分類本案例</span>
+                    <p id="papa-case-text">情境載入中...</p>
+                  </div>
+                  <div class="papa-score">進度: <span id="papa-progress">0/8</span> | 答對: <span id="papa-correct">0</span></div>
+                </div>
+
+                <!-- Targets -->
+                <div class="papa-targets-grid">
+                  <button class="papa-target-btn" onclick="course1.classifyPapa('P')">
+                    <i class="fa-solid fa-user-lock"></i>
+                    <span>Privacy 隱私權</span>
+                  </button>
+                  <button class="papa-target-btn" onclick="course1.classifyPapa('A_acc')">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Accuracy 正確性</span>
+                  </button>
+                  <button class="papa-target-btn" onclick="course1.classifyPapa('P_prop')">
+                    <i class="fa-solid fa-copyright"></i>
+                    <span>Property 所有權</span>
+                  </button>
+                  <button class="papa-target-btn" onclick="course1.classifyPapa('A_access')">
+                    <i class="fa-solid fa-universal-access"></i>
+                    <span>Accessibility 可接近性</span>
+                  </button>
+                </div>
+
+                <!-- PAPA Game feedback -->
+                <div class="papa-feedback hidden" id="papa-game-feedback">
+                  <h3 id="papa-feedback-title">非常好！</h3>
+                  <p id="papa-feedback-desc">解析載入中...</p>
+                  <button class="action-btn" onclick="course1.nextPapaCase()">下一題案例 <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 1.3: Quiz -->
+            <div class="pane-section" id="c1-sec-2">
+              <div class="section-header">
+                <h2><i class="fa-solid fa-square-check text-green"></i> 單元學習評量測驗</h2>
+                <p>完成所有學習後，請挑戰單元評量，檢驗自己對本單元的掌握度。包含 5 題單選題與 1 題法律配對題。</p>
+              </div>
+              <div class="quiz-container">
+                <div class="quiz-progress">題號 <span id="q-current">1</span> / <span id="q-total">6</span></div>
+
+                <!-- Multiple Choice Area -->
+                <div id="quiz-mc-area">
+                  <div class="quiz-question-box">
+                    <h3 id="q-text">題目載入中...</h3>
+                  </div>
+                  <div class="quiz-options-list" id="q-options"></div>
+                </div>
+
+                <!-- Drag Match Area -->
+                <div id="quiz-match-area" class="hidden">
+                  <div class="quiz-question-box">
+                    <h3>法律配對題：將案例與《刑法》法條正確連結</h3>
+                    <p>請將左側的社會議題案例與右側的《刑法》法規進行配對，拖曳或點選左邊卡片後，再點選右邊目標完成連接。</p>
+                  </div>
+                  <div class="match-game-container">
+                    <div class="match-source-column" id="match-sources"></div>
+                    <div class="match-target-column" id="match-targets"></div>
+                  </div>
+                  <button class="action-btn btn-match-submit hidden" id="btn-submit-match" onclick="course1.checkMatchAnswers()">驗證配對答案</button>
+                </div>
+
+                <!-- Quiz feedback -->
+                <div class="quiz-feedback-box hidden" id="q-feedback">
+                  <div class="feedback-icon-title">
+                    <i class="fa-regular fa-circle-check"></i> <span id="q-feedback-status">回答正確！</span>
+                  </div>
+                  <p id="q-feedback-desc">詳細說明載入中...</p>
+                  <button class="action-btn" id="btn-next-q">下一題 <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Course 2 View -->
+      <section id="view-course-2" class="view-section">
+        <div class="course-layout">
+          <!-- Course Sidebar / Steps -->
+          <aside class="course-sidebar glass-card">
+            <div class="sidebar-header">
+              <button class="back-btn" onclick="app.goDashboard()">
+                <i class="fa-solid fa-arrow-left"></i> 返回大廳
+              </button>
+              <h4>單元 1-2：媒體識讀</h4>
+            </div>
+            <ul class="steps-list" id="c2-steps">
+              <li class="step-item active" onclick="course2.switchSection(0)">
+                <span class="step-num">1</span>
+                <span class="step-title">媒體立場與局部事實</span>
+                <i class="fa-solid fa-chevron-right step-arrow"></i>
+              </li>
+              <li class="step-item" onclick="course2.switchSection(1)">
+                <span class="step-num">2</span>
+                <span class="step-title">新聞主觀偏見標記</span>
+                <i class="fa-solid fa-chevron-right step-arrow"></i>
+              </li>
+              <li class="step-item" onclick="course2.switchSection(2)">
+                <span class="step-num">3</span>
+                <span class="step-title">網路謠言檢核與分類</span>
+                <i class="fa-solid fa-chevron-right step-arrow"></i>
+              </li>
+              <li class="step-item" onclick="course2.switchSection(3)">
+                <span class="step-num">4</span>
+                <span class="step-title">事實查核工具實戰</span>
+                <i class="fa-solid fa-chevron-right step-arrow"></i>
+              </li>
+            </ul>
+          </aside>
+
+          <!-- Course Content Area -->
+          <div class="course-content-pane glass-card">
+            <!-- Section 2.1: Coffee Comparison -->
+            <div class="pane-section active" id="c2-sec-0">
+              <div class="section-header">
+                <h2><i class="fa-solid fa-mug-hot text-amber"></i> 媒體立場與局部事實</h2>
+                <p>特定媒體或廣告商通常只會呈現對其有利的片面事實。請閱讀下方兩篇針對「咖啡影響」的報導並進行比較分析：</p>
+              </div>
+
+              <div class="coffee-split-container">
+                <!-- Article A -->
+                <div class="coffee-article-card glass-card">
+                  <div class="article-header bg-green-gradient">
+                    <i class="fa-regular fa-newspaper"></i> <span>報導 A：咖啡商宣傳咖啡好處多多</span>
+                  </div>
+                  <div class="article-body">
+                    <p><strong>咖啡是提神醒腦與健康的第一選擇！</strong> 咖啡富含抗氧化劑，可以幫助提升注意力和工作效率，增加代謝率。多項科學研究亦指出，每天適度飲用咖啡有助於降低阿茲海默症、第二型糖尿病等疾病的罹患風險，是現代人健康生活的良伴。</p>
+                  </div>
+                </div>
+
+                <!-- Article B -->
+                <div class="coffee-article-card glass-card">
+                  <div class="article-header bg-red-gradient">
+                    <i class="fa-regular fa-newspaper"></i> <span>報導 B：醫學會警示咖啡負面作用</span>
+                  </div>
+                  <div class="article-body">
+                    <p><strong>注意！長期大量飲用咖啡因可能危害心血管！</strong> 心臟醫學會提出警告，咖啡因會造成血壓短暫上升、心悸及失眠。對於孕婦、青少年及胃食道逆流患者而言，過度依賴咖啡因更可能引發骨質流失、情緒焦慮及胃部不適，應嚴格限制每日攝取量。</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interactive Question -->
+              <div class="coffee-quiz-card glass-card">
+                <h3><i class="fa-solid fa-circle-question text-teal"></i> 思辨與探討</h3>
+                <p class="question-text">根據上述兩篇立場迥異的報導，下列哪一個關於「咖啡影響」的陳述最適當？</p>
+                <div class="coffee-options-grid">
+                  <button class="coffee-opt-btn" onclick="course2.answerCoffeeQuiz(1)">
+                    <strong>選項 (A)</strong><br>
+                    報導 A 是正確的，咖啡對所有人都有益處；報導 B 是錯的，它扭曲了科學研究成果。
+                  </button>
+                  <button class="coffee-opt-btn" onclick="course2.answerCoffeeQuiz(2)">
+                    <strong>選項 (B)</strong><br>
+                    報導 A 與報導 B 都是正確的，但它們各自只呈現了對自己立場有利的「局部事實」。
+                  </button>
+                  <button class="coffee-opt-btn" onclick="course2.answerCoffeeQuiz(3)">
+                    <strong>選項 (C)</strong><br>
+                    兩篇報導都不可信，網路上的資訊全部都是捏造的，只有教科書寫的才是唯一的真相。
+                  </button>
+                </div>
+
+                <div class="coffee-feedback hidden" id="coffee-feedback-box">
+                  <div class="feedback-status"></div>
+                  <p class="feedback-desc"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2.2: News Stance Highlighter -->
+            <div class="pane-section" id="c2-sec-1">
+              <div class="section-header">
+                <h2><i class="fa-solid fa-highlighter text-purple"></i> 新聞主觀偏見標記</h2>
+                <p>客觀的新聞報導應避免使用主觀、誇大、或者帶有定性攻擊與偏頗立場的形容詞。請點擊下方新聞中「企圖帶風向、含有主觀偏見與定性攻擊詞彙」的句子（共 3 處）：</p>
+              </div>
+
+              <div class="news-analyzer-box glass-card">
+                <div class="news-meta">
+                  <span><strong>新聞標題：</strong>傲慢蠻橫財團惡意踐踏基層血汗勞工尊嚴，引發強烈不滿</span>
+                  <span><strong>來源：</strong>社群爆料網</span>
+                </div>
+
+                <div class="news-content-paragraphs" id="news-paragraphs">
+                  <p>
+                    <span class="news-sentence" data-id="s1">本市勞工局於今日下午召開臨時勞資協商會議，討論針對超時工作之補償機制。</span>
+                    <span class="news-sentence" data-id="s2">傲慢蠻橫的資方代表在會議中，竟恶劣提出不合理的超時加班補償方案，顯然是在踐踏血汗勞工的尊嚴。</span>
+                  </p>
+                  <p>
+                    <span class="news-sentence" data-id="s3">工會代表指出，資方在利潤連年增長的情況下，對基層員工的辛勞視而不見，極度冷酷無情。</span>
+                    <span class="news-sentence" data-id="s4">隨後，雙方代表因無法達成共識而宣告協商破裂，現場勞方群情激憤。</span>
+                    <span class="news-sentence" data-id="s5">傲慢自私的財團負責人對此未有正面回應，僅指派秘書表示將另尋途徑解決紛爭。</span>
+                  </p>
+                </div>
+
+                <div class="news-highlight-stats">
+                  <span>已標記的主觀偏見句數: <span id="news-found-count">0</span> / 3</span>
+                  <button class="action-btn" id="btn-submit-news-analysis" onclick="course2.verifyNewsAnalysis()">驗證標記答案</button>
+                </div>
+
+                <div class="news-feedback hidden" id="news-feedback-box">
+                  <div class="feedback-status"></div>
+                  <p class="feedback-desc"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2.3: Rumor Buster -->
+            <div class="pane-section" id="c2-sec-2">
+              <div class="section-header">
+                <h2><i class="fa-solid fa-shield-virus text-red"></i> 網路謠言檢核與分類</h2>
+                <p>通訊軟體群組常流傳各式真假難辨的網路謠言。請利用「媒體識讀六大檢核表」勾選這則訊息的疑點，並為其分類謠言類型：</p>
+              </div>
+
+              <div class="rumor-game-area">
+                <div class="rumor-card glass-card">
+                  <div class="rumor-card-header"><i class="fa-solid fa-triangle-exclamation"></i> 網路社群流傳訊息</div>
+                  <div class="rumor-card-body">
+                    <p id="rumor-message-text">訊息載入中...</p>
+                    <div class="rumor-image-wrapper hidden" id="rumor-image-box">
+                      <img src="" id="rumor-img" alt="謠言圖片">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rumor-checklist glass-card">
+                  <h3><i class="fa-solid fa-list-check"></i> 媒體識讀檢核步驟</h3>
+                  <div class="checklist-items">
+                    <label class="check-item">
+                      <input type="checkbox" id="chk-source" onchange="course2.updateChecklist()">
+                      <span>1. <strong>檢查來源：</strong>是否有明確且可信賴的機構、官方或權威學者出處？</span>
+                    </label>
+                    <label class="check-item">
+                      <input type="checkbox" id="chk-author" onchange="course2.updateChecklist()">
+                      <span>2. <strong>檢查作者：</strong>作者是誰？是否具備相關領域的專業知識與可信度？</span>
+                    </label>
+                    <label class="check-item">
+                      <input type="checkbox" id="chk-time" onchange="course2.updateChecklist()">
+                      <span>3. <strong>檢查時間：</strong>是否為近期發布的有效資訊，而非陳年舊聞重發？</span>
+                    </label>
+                    <label class="check-item">
+                      <input type="checkbox" id="chk-content" onchange="course2.updateChecklist()">
+                      <span>4. <strong>檢查內容：</strong>語句是否過度誇大，是否缺乏科學數據或醫學證據支撐？</span>
+                    </label>
+                    <label class="check-item">
+                      <input type="checkbox" id="chk-stance" onchange="course2.updateChecklist()">
+                      <span>5. <strong>檢查立場：</strong>此訊息是否有特定政治、商業意圖或企圖帶風向？</span>
+                    </label>
+                  </div>
+                  <div class="checklist-conclusion">
+                    <p>已核對疑點指標數: <span id="chk-valid-count">0</span> / 5</p>
+                    <strong class="text-red" id="chk-conclusion-text">請勾選完畢以得出分析結論</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rumor Type Selector -->
+              <div class="rumor-type-selector glass-card">
+                <h3><i class="fa-solid fa-tags"></i> 網路謠言類型分類</h3>
+                <div class="rumor-types-grid">
+                  <button class="rumor-type-btn" onclick="course2.selectRumorType('terror')"><strong>恐嚇型謠言</strong><br>利用恐懼（如某食物致癌、有毒）恐嚇轉發。</button>
+                  <button class="rumor-type-btn" onclick="course2.selectRumorType('pity')"><strong>憐憫型謠言</strong><br>利用同情心（如轉發一次騰訊捐一角）騙取分享。</button>
+                  <button class="rumor-type-btn" onclick="course2.selectRumorType('greed')"><strong>貪婪型謠言</strong><br>利用貪念（如免費貼圖連結、好康禮券）騙個資。</button>
+                  <button class="rumor-type-btn" onclick="course2.selectRumorType('virus')"><strong>警告詐騙型</strong><br>假借安全警告之名，散布虛假病毒警示訊息。</button>
+                  <button class="rumor-type-btn" onclick="course2.selectRumorType('conspiracy')"><strong>陰謀論型</strong><br>無事實根據地把事件歸咎於某些特定組織的陰謀。</button>
+                </div>
+
+                <div class="rumor-feedback hidden" id="rumor-feedback-box">
+                  <div class="feedback-status"></div>
+                  <p class="feedback-desc"></p>
+                  <button class="action-btn" id="btn-next-rumor" onclick="course2.nextRumor()">挑戰下一則訊息 <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2.4: Google Fact Check Simulator -->
+            <div class="pane-section" id="c2-sec-3">
+              <div class="section-header">
+                <h2><i class="fa-solid fa-globe text-cyan"></i> Google Fact Check Explorer 實戰模擬</h2>
+                <p>當在網路上遇到任何可疑的傳言時，請不要輕易轉傳。在此事實查核工具中輸入關鍵字，查詢事實查核機構的判定結論：</p>
+              </div>
+
+              <div class="fact-check-simulator glass-card">
+                <div class="sim-browser-bar">
+                  <div class="browser-dots">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="browser-url">https://toolbox.google.com/factcheck/explorer</div>
+                </div>
+                <div class="sim-search-container">
+                  <div class="sim-logo">
+                    <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+                    <span class="logo-sub">Fact Check Explorer</span>
+                  </div>
+                  <div class="sim-search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="sim-search-input" placeholder="輸入關鍵字以模擬事實查核（例如：咖啡、櫻花、醋、點數）" onkeypress="course2.handleSearchKey(event)">
+                    <button class="sim-search-btn" onclick="course2.runSearch()">搜尋</button>
+                  </div>
+                  <div class="search-suggestions">
+                    常用查核關鍵字：
+                    <span class="badge" onclick="course2.setSearchInput('咖啡')">咖啡</span>
+                    <span class="badge" onclick="course2.setSearchInput('櫻花')">櫻花</span>
+                    <span class="badge" onclick="course2.setSearchInput('集氣')">集氣</span>
+                    <span class="badge" onclick="course2.setSearchInput('空腹喝醋')">空腹喝醋</span>
+                  </div>
+                </div>
+
+                <div class="sim-results-area" id="sim-results">
+                  <div class="empty-state">
+                    <i class="fa-solid fa-search-minus"></i>
+                    <p>請輸入關鍵字並點擊「搜尋」，即可查詢真實事實判定與釐清謠言。</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Completion Area -->
+              <div class="course-completion-area hidden" id="c2-completion-box">
+                <div class="complete-card glass-card">
+                  <div class="complete-icon"><i class="fa-solid fa-award"></i></div>
+                  <h2>恭喜完成所有互動課程！</h2>
+                  <p>你已經成功完成了「社會議題與安全防護」以及「媒體識讀與真偽查核」的全部互動單元。</p>
+                  <p class="complete-badge-notice">你已獲得「資安守護者」與「真相破譯家」榮譽徽章！繼續保持獨立思考、查證事實的優秀習慣。</p>
+                  <button class="action-btn" onclick="app.goDashboard()">返回課程大廳</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+            <!-- Teacher Console View -->
+      <section id="view-teacher" class="view-section">
+        <div class="teacher-console-header">
+          <h2><i class="fa-solid fa-chalkboard-user text-cyan"></i> 教師分析主控台</h2>
+          <p>即時彙整 18 個班級的填答狀況，診斷學生的學習盲點，方便課堂檢討與成績統計。</p>
+        </div>
+
+        <div class="console-toolbar glass-card">
+          <div class="toolbar-status">
+            <span class="status-indicator offline" id="connection-status"><i class="fa-solid fa-circle"></i> 尚未連接試算表</span>
+          <span class="status-desc" id="connection-desc">尚未讀取教師資料。請先在 config.js 設定收件網址。</span>
+          </div>
+          <div class="toolbar-actions">
+            <button class="action-btn btn-secondary" style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color);" onclick="app.sendTestRecord()">
+              <i class="fa-solid fa-paper-plane text-cyan"></i> 測試傳送一筆成績
+            </button>
+            <button class="action-btn btn-secondary" onclick="app.loadMockTeacherData()">
+              <i class="fa-solid fa-database"></i> 載入模擬測試數據
+            </button>
+            <button class="action-btn" onclick="app.refreshTeacherData()">
+              <i class="fa-solid fa-arrows-rotate"></i> 重新整理
+            </button>
+          </div>
+        </div>
+
+        <!-- Stat Overview Cards -->
+        <div class="teacher-stats-row">
+          <div class="stat-card glass-card">
+            <div class="stat-icon text-cyan"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">填答完成人次</span>
+              <h3 id="stat-total-students">0 人</h3>
+            </div>
+          </div>
+          <div class="stat-card glass-card">
+            <div class="stat-icon text-amber"><i class="fa-solid fa-award"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">全校平均通關率</span>
+              <h3 id="stat-completion-rate">0%</h3>
+            </div>
+          </div>
+          <div class="stat-card glass-card">
+            <div class="stat-icon text-green"><i class="fa-solid fa-gauge-high"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">情境平均得分</span>
+              <h3 id="stat-avg-scenario">0 分</h3>
+            </div>
+          </div>
+          <div class="stat-card glass-card">
+            <div class="stat-icon text-purple"><i class="fa-solid fa-scale-balanced"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">PAPA 平均答對數</span>
+              <h3 id="stat-avg-papa">0 題</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="teacher-charts-grid">
+          <!-- Class Completion and Performance -->
+          <div class="chart-card glass-card">
+            <h3><i class="fa-solid fa-chart-column text-cyan"></i> 各班級填答完成人次統計 (共18班)</h3>
+            <div class="chart-scroll-container">
+              <div class="bar-chart" id="class-bar-chart">
+                <div class="chart-empty-msg">請點擊上方「載入模擬測試數據」以預覽分析圖表</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Misunderstood Concepts Diagnostic Ranking -->
+          <div class="chart-card glass-card">
+            <h3><i class="fa-solid fa-heart-crack text-red"></i> 學生易錯觀念診斷排行 (高頻率錯題)</h3>
+            <p class="chart-subtitle">依據全校答錯明細進行分析排序，人次越高代表該題型學生越不懂，建議加強說明：</p>
+            <div class="ranking-container" id="wrong-ranking-list">
+              <div class="chart-empty-msg">暫無診斷數據</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Submission Table -->
+        <div class="submission-table-card glass-card">
+          <h3><i class="fa-solid fa-list text-purple"></i> 學生通關明細紀錄表</h3>
+          <div class="table-scroll-container">
+            <table class="submission-table">
+              <thead>
+                <tr>
+                  <th>時間</th>
+                  <th>班級座號</th>
+                  <th>學生姓名（教師端對照）</th>
+                  <th>完成課程名稱</th>
+                  <th>完成分數 / 詳情</th>
+                  <th>答錯題明細 (課堂診斷)</th>
+                </tr>
+              </thead>
+              <tbody id="submission-table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; color: var(--text-mute); padding: 2rem;">
+                    暫無資料。請點擊「載入模擬測試數據」或串接 Google 試算表。
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+<!-- Course 1 Comic Intro View -->
+      <section id="view-comic-1" class="view-section">
+        <div class="comic-intro-header">
+          <button class="back-btn" onclick="app.goDashboard()">
+            <i class="fa-solid fa-arrow-left"></i> 回大廳
+          </button>
+          <h2><i class="fa-solid fa-book-open text-cyan"></i> 課程一前導故事：阿明與小華的數位冒險</h2>
+          <p>請先閱讀以下精簡版漫畫，快速複習簡報的故事重點，再開始情境實戰喔！</p>
+        </div>
+
+        <div class="comic-grid comic-grid-12">
+          <!-- Panel 1: 網路成癮 (5 columns) -->
+          <div class="comic-panel glass-card c1-p1" onclick="app.readComicPanel(this, 1, 0)">
+            <div class="comic-stamp"><i class="fa-solid fa-circle-check"></i> 已看過</div>
+            <div class="comic-header" style="background: var(--red); color: #fff;">① 網路成癮</div>
+            <div class="comic-img-container">
+              <img src="assets/internet_addiction.jpg" alt="成癮">
+            </div>
+            <div class="comic-body">
+              <div class="comic-bubble bubble-left">
+                「再打一場排位賽就好...天哪，怎麼已經半夜三點了？脖子好痛...」
+              </div>
+              <div class="comic-bubble bubble-right" style="margin-left: auto; background: #ffe4e6;">
+                「阿明！上課不要一直打瞌睡！站起來！」
+              </div>
+            </div>
+            <div class="comic-narration">
+              過度沉迷網路會使作息失調、影響健康（如頸椎病、乾眼症），甚至導致日常表現下滑。
+            </div>
+          </div>
+
+          <!-- Panel 2: 網路霸凌 (7 columns - wide) -->
+          <div class="comic-panel glass-card c1-p2" onclick="app.readComicPanel(this, 1, 1)">
+            <div class="comic-stamp"><i class="fa-solid fa-circle-check"></i> 已看過</div>
+            <div class="comic-header" style="background: var(--amber); color: #000;">② 網路霸凌</div>
+            <div class="comic-img-container">
+              <img src="assets/cyberbullying.jpg" alt="霸凌">
+            </div>
+            <div class="comic-body">
+              <div class="comic-bubble bubble-left">
+                「快看這篇匿名文章，大家都在笑隔壁班小華耶！我們也去留言起鬨按讚吧！」
+              </div>
+              <div class="comic-bubble bubble-right" style="margin-left: auto; background: #e0f2fe;">
+                「（哭泣）為什麼大家要在網路上這樣罵我...我做錯了什麼？」
+              </div>
+            </div>
+            <div class="comic-narration">
+              在網路匿名版誹謗、起鬨他人，形同霸凌共犯。這已觸犯《刑法》第310條誹謗罪！
+            </div>
+          </div>
+
+          <!-- Panel 3: 網路交友 (4 columns - tall) -->
+          <div class="comic-panel glass-card c1-p3" onclick="app.readComicPanel(this, 1, 2)">
+            <div class="comic-stamp"><i class="fa-solid fa-circle-check"></i> 已看過</div>
+            <div class="comic-header" style="background: var(--yellow); color: #000;">③ 網路交友</div>
+            <div class="comic-img-container" style="height: 180px;">
+              <img src="assets/online_dating.jpg" alt="交友">
+            </div>
+            <div class="comic-body">
+              <div class="comic-bubble bubble-left">
+                「弟弟，你玩得真棒！送你稀有神劍，明天來我家我教你開外掛，但要保密喔！」
+              </div>
+              <div class="comic-bubble bubble-right" style="margin-left: auto; background: #fef08a;">
+                「哇！謝謝！但我還是約在公開的超商見面比較安全吧？」
+              </div>
+            </div>
+            <div class="comic-narration">
+              網路世界真偽難辨。網友約見面時，應嚴格遵守 APPLE 原則（結伴、公開、注意飲食）。
+            </div>
+          </div>
+
+          <!-- Panel 4: 網路詐騙 (8 columns - wide & highlighted) -->
+          <div class="comic-panel glass-card c1-p4" onclick="app.readComicPanel(this, 1, 3)">
+            <div class="comic-stamp"><i class="fa-solid fa-circle-check"></i> 已看過</div>
+            <div class="comic-header" style="background: var(--green); color: #000;">④ 網路詐騙 (特寫格子)</div>
+            <div class="comic-img-container" style="height: 180px;">
+              <img src="assets/online_fraud.jpg" alt="詐騙">
+            </div>
+            <div class="comic-body">
+              <div class="comic-bubble bubble-left">
+                「急！我出車禍了，快去幫我買 5000 元遊戲點數拍照傳過來，求你！」
+              </div>
+              <div class="comic-bubble bubble-right" style="margin-left: auto; background: #dcfce7;">
+                「等等...你現在不是正坐在我旁邊大口吃泡麵嗎？你 LINE 帳號肯定是被盜了吧！」
+              </div>
+            </div>
+            <div class="comic-narration">
+              收到借錢或買點數的訊息，務必保持警覺，落實「一聽二掛三查證」，或撥打 165 反詐騙專線。
+            </div>
+          </div>
+
+          <!-- Panel 5: AI 深偽技術 (6 columns) -->
+          <div class="comic-panel glass-card c1-p5" onclick="app.readComicPanel(this, 1, 4)">
+            <div class="comic-stamp"><i class="fa-solid fa-circle-check"></i> 已看過</div>
+            <div class="comic-header" style="background: var(--cyan); color: #000;">⑤ AI 深偽技術</div>
+            <div class="comic-img-container">
+              <img src="assets/ai_deepfake.jpg" alt="深偽">
+            </div>
+            <div class="comic-body">
+              <div class="comic-bubble bubble-left">
+                「這個明星向我借錢的影片是真的耶！連說話聲音都一模一樣！」
+              </div>
+              <div class="comic-bubble bubble-right" style="margin-left: auto; background: #fae8ff;">
+                「傻瓜！那是 Deepfake AI 換臉假影片，最重可處7年有期徒刑！」
+              </div>
+            </div>
+            <div class="comic-narration">
+              AI 可以仿真肖像與聲音。利用深偽進行詐欺屬《加重詐欺罪》；拿同學的臉惡搞合成亦觸犯個資法。
+            </div>
+          </div>
+
+          <!-- Panel 6: 資訊安全 (6 columns) -->
+          <div class="comic-panel glass-card c1-p6" onclick="app.readComicPanel(this, 1, 5)">
+            <div class="comic-stamp"><i class="fa-solid fa-circle-check"></i> 已看過</div>
+            <div class="comic-header" style="background: var(--purple); color: #fff;">⑥ 資訊安全</div>
+            <div class="comic-img-container">
+              <img src="assets/online_fraud.jpg" alt="破解版病毒">
+            </div>
+            <div class="comic-body">
+              <div class="comic-bubble bubble-left">
+                「熱門單機大作破解版免費下載！防毒軟體警示先關掉，直接安裝！」
+              </div>
+              <div class="comic-bubble bubble-right" style="margin-left: auto; background: #fee2e2;">
+                「天哪！我的電腦被勒索病毒鎖死了！防毒軟體真的不能關啊！」
+              </div>
+            </div>
+            <div class="comic-narration">
+              下載盜版、破解版檔案極易感染勒索病毒或木馬，且侵害著作權，資安習慣（如密碼、更新）非常重要。
+            </div>
+          </div>
+        </div>
+
+        <div class="comic-footer">
+          <button class="action-btn glow-btn" id="btn-start-c1-comic" onclick="app.startCourseFromComic(1)" disabled style="opacity: 0.6; cursor: not-allowed; background: var(--bg-card); border-color: rgba(255,255,255,0.1);">
+            <i class="fa-solid fa-lock"></i> 請點擊上方 6 格漫畫標記已讀...
+          </button>
+        </div>
+      </section>
+
+      <!-- Course 2 Comic Intro View -->
+      <section id="view-comic-2" class="view-section">
+        <div class="comic-intro-header">
+          <button class="back-btn" onclick="app.goDashboard()">
+            <i class="fa-solid fa-arrow-left"></i> 回大廳
+          </button>
+          <h2><i class="fa-solid fa-book-open text-cyan"></i> 課程二前導故事：謠言退散！媒體識讀大作戰</h2>
+          <p>了解媒體特定立場與偏見的真相，掌握破除謠言的關鍵心法！</p>
+        </div>
+
+        <div class="comic-grid comic-grid-12">
+          <!-- Panel 1: 咖啡因立場 (7 columns) -->
+          <div class="comic-panel glass-card c2-p1" onclick="app.readComicPanel(this, 2, 0)">
+            <div class="comic-stamp"><i class="fa-solid fa-circle-check"></i> 已看過</div>
+            <div class="comic-header" style="background: var(--amber); color: #000;">① 局部事實</div>
+            <div class="comic-img-container">
+              <img src="assets/media_literacy.jpg" alt="局部事實">
+            </div>
+            <div class="comic-body">
+              <div class="comic-bubble bubble-left">
+                「進口商宣傳咖啡可以防癌減肥，但醫學會警告咖啡因會焦慮手抖。兩邊誰才對？」
+              </div>
+              <div class="comic-bubble bubble-right" style="margin-left: auto; background: #e0f2fe;">
+                「他們都只講了對自己有利的局部事實！所以我們要學會媒體識讀，看清訊息背後的動機。」
+              </div>
+            </div>
+            <div class="comic-narration">
+              廣告或特定自媒體往往只呈現「片面有利資訊」以促成商業或政治動機。
+            </div>
+          </div>
+
+          <!-- Panel 2: 新聞偏見 (5 columns) -->
+          <div class="comic-panel glass-card c2-p2" onclick="app.readComicPanel(this, 2, 1)">
+            <div class="comic-stamp"><i class="fa-solid fa-circle-check"></i> 已看過</div>
+            <div class="comic-header" style="background: var(--purple); color: #fff;">② 新聞特定偏見</div>
+            <div class="comic-img-container">
+              <img src="assets/media_literacy.jpg" alt="新聞偏見">
+            </div>
+            <div class="comic-body">
+              <div class="comic-bubble bubble-left">
+                「這篇新聞說：『頑固資方傲慢蠻橫，像螃蟹一樣惡意踐踏基層勞工的尊嚴！』」
+              </div>
+              <div class="comic-bubble bubble-right" style="margin-left: auto; background: #fae8ff;">
+                「這用了太多主觀、情緒化與定性攻擊詞彙，這不是客觀報導，而是在帶讀者風向！」
+              </div>
+            </div>
+            <div class="comic-narration">
+              解讀新聞時，應剔除誇大、定性攻擊的主觀情緒形容詞，尋求客觀、平衡的數據與事實報導。
+            </div>
+          </div>
+
+          <!-- Panel 3: 網路謠言手法 (5 columns) -->
+          <div class="comic-panel glass-card c2-p3" onclick="app.readComicPanel(this, 2, 2)">
+            <div class="comic-stamp"><i class="fa-solid fa-circle-check"></i> 已看過</div>
+            <div class="comic-header" style="background: var(--red); color: #fff;">③ 網路謠言手法</div>
+            <div class="comic-img-container">
+              <img src="assets/online_fraud.jpg" alt="網路謠言">
+            </div>
+            <div class="comic-body">
+              <div class="comic-bubble bubble-left">
+                「『點擊連結送免費貼圖』、『轉發一次，騰訊公司自動捐款』...阿嬤一直叫我轉發！」
+              </div>
+              <div class="comic-bubble bubble-right" style="margin-left: auto; background: #ffe4e6;">
+                「謠言利用了人類的貪心、憐憫或對疾病的恐懼。隨意轉發只會幫詐騙集團收集個資！」
+              </div>
+            </div>
+            <div class="comic-narration">
+              網路訊息應對照「媒體識讀六大檢核表」（檢查來源、作者、時間、事實合理性），不輕易分享。
+            </div>
+          </div>
+
+          <!-- Panel 4: 查核工具 (7 columns) -->
+          <div class="comic-panel glass-card c2-p4" onclick="app.readComicPanel(this, 2, 3)">
+            <div class="comic-stamp"><i class="fa-solid fa-circle-check"></i> 已看過</div>
+            <div class="comic-header" style="background: var(--green); color: #000;">④ 真實查核工具</div>
+            <div class="comic-img-container">
+              <img src="assets/media_literacy.jpg" alt="查核工具">
+            </div>
+            <div class="comic-body">
+              <div class="comic-bubble bubble-left">
+                「『空腹喝冰醋一個月殺死99%癌細胞』是真的嗎？我好想轉寄給親戚看...」
+              </div>
+              <div class="comic-bubble bubble-right" style="margin-left: auto; background: #dcfce7;">
+                「等一下！先上 Google Fact Check Explorer 或『台灣事實查核中心』搜尋，謠言立刻現形！」
+              </div>
+            </div>
+            <div class="comic-narration">
+              善用數位事實查證與闢謠工具（如 MyGoPen、事實查核中心），不當不實謠言的傳播推手。
+            </div>
+          </div>
+        </div>
+
+        <div class="comic-footer">
+          <button class="action-btn glow-btn" id="btn-start-c2-comic" onclick="app.startCourseFromComic(2)" disabled style="opacity: 0.6; cursor: not-allowed; background: var(--bg-card); border-color: rgba(255,255,255,0.1);">
+            <i class="fa-solid fa-lock"></i> 請點擊上方 4 格漫畫標記已讀...
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 國中資訊科技 2上 數位教學軟體 | 依據 115 課綱編製</p>
+    </footer>
+  </div>
+
+  <!-- Student Info Modal -->
+  <div id="student-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3 id="student-modal-title"><i class="fa-solid fa-user-graduate text-cyan" aria-hidden="true"></i> 選擇班級與座號</h3>
+        <p>網站只傳送班級、座號與作答成果；姓名由教師試算表對照，不會放在公開網站中。</p>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label for="select-class">選擇班級</label>
+          <select id="select-class" onchange="app.onRosterClassChange()">
+            <option value="">-- 請選擇班級 --</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="select-seat">選擇座號</label>
+          <select id="select-seat" onchange="app.onRosterSeatChange()" disabled>
+            <option value="">-- 請先選擇班級 --</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="input-name">學生代碼</label>
+          <input type="text" id="input-name" aria-describedby="student-code-help" readonly style="background: rgba(255, 255, 255, 0.02); color: var(--text-secondary); cursor: not-allowed;">
+          <small id="student-code-help">選擇班級與座號後自動產生，不需輸入姓名。</small>
+        </div>
+        <div id="modal-error-msg" class="error-msg hidden" role="alert">請先選擇班級與座號。</div>
+      </div>
+      <div class="modal-footer" style="display: flex; gap: 10px; width: 100%;">
+        <button class="action-btn btn-secondary" id="btn-reset-student" onclick="app.resetCurrentStudentProgress()" style="background: rgba(239, 71, 111, 0.1); color: var(--red); border: 1px solid rgba(239, 71, 111, 0.2); display: none;">
+          <i class="fa-solid fa-trash-can"></i> 重置進度
+        </button>
+        <button class="action-btn" id="btn-save-student" style="flex: 1;" onclick="app.saveStudentInfo()">確認並開始學習 <i class="fa-solid fa-play"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Javascript scripts -->
+  <script src="config.js"></script>
+  <script src="course1.js"></script>
+  <script src="course2.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

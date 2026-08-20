@@ -1,0 +1,15 @@
+# 個資與學生作答資料不得加入版本庫
+學生名冊*
+作答明細*
+*.csv
+*.xlsx
+data/
+private/
+.env
+.env.*
+
+# 系統與編輯器檔案
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
