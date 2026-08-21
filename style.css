@@ -2252,6 +2252,30 @@ body {
 .rage-input-meta { display: flex; justify-content: space-between; gap: 1rem; color: var(--text-muted); font-size: 0.75rem; margin-top: 0.4rem; }
 .rage-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rage-inline-status { min-height: 1.6em; margin: 0.55rem 0; color: var(--amber); font-size: 0.82rem; }
+.rage-risk-agent { margin-top: 1rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); background: rgba(255,255,255,0.025); }
+.rage-risk-agent.is-safe { border-color: rgba(var(--teal-rgb), 0.45); background: rgba(var(--teal-rgb), 0.055); }
+.rage-risk-agent.is-caution { border-color: rgba(var(--amber-rgb), 0.48); background: rgba(var(--amber-rgb), 0.06); }
+.rage-risk-agent.is-high { border-color: rgba(var(--red-rgb), 0.58); background: rgba(var(--red-rgb), 0.07); }
+.rage-risk-header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem; }
+.rage-risk-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 8px; background: rgba(var(--cyan-rgb), 0.12); color: var(--cyan); }
+.rage-risk-kicker { display: block; color: var(--text-muted); font-size: 0.68rem; font-weight: 700; }
+.rage-risk-header h4 { font-size: 0.95rem; }
+.rage-risk-level { padding: 0.28rem 0.55rem; border: 1px solid var(--border-color); border-radius: 999px; color: var(--text-secondary); font-size: 0.68rem; font-weight: 700; }
+.is-safe .rage-risk-level { color: var(--teal); border-color: rgba(var(--teal-rgb), 0.4); }
+.is-caution .rage-risk-level { color: var(--amber); border-color: rgba(var(--amber-rgb), 0.45); }
+.is-high .rage-risk-level { color: var(--red); border-color: rgba(var(--red-rgb), 0.5); }
+.rage-risk-summary { margin-top: 0.75rem; color: var(--text-secondary); font-size: 0.82rem; }
+.rage-risk-findings { display: grid; gap: 0.55rem; margin-top: 0.75rem; }
+.rage-risk-finding { padding: 0.7rem 0.8rem; border-left: 3px solid var(--amber); border-radius: 0 8px 8px 0; background: rgba(10,14,26,0.48); }
+.rage-risk-finding.is-high { border-left-color: var(--red); }
+.rage-risk-finding strong { display: block; color: var(--text-primary); font-size: 0.82rem; }
+.rage-risk-finding p { margin-top: 0.2rem; color: var(--text-secondary); font-size: 0.76rem; }
+.rage-risk-finding a, .rage-law-links a { color: var(--cyan); text-decoration: underline; text-underline-offset: 2px; }
+.rage-juvenile-notice { margin-top: 0.85rem; padding: 0.8rem; border-radius: 8px; background: rgba(var(--cyan-rgb), 0.06); }
+.rage-juvenile-notice strong { color: var(--cyan); font-size: 0.82rem; }
+.rage-juvenile-notice p { margin-top: 0.35rem; color: var(--text-secondary); font-size: 0.76rem; line-height: 1.65; }
+.rage-law-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; margin-top: 0.45rem; font-size: 0.72rem; }
+.rage-legal-disclaimer { margin-top: 0.65rem; color: var(--text-muted); font-size: 0.68rem; }
 .rage-submit { width: 100%; justify-content: center; }
 .rage-submit:disabled { opacity: 0.45; cursor: not-allowed; }
 .rage-wall-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
@@ -2277,6 +2301,8 @@ body {
   .rage-page-header h2 { font-size: 1.6rem; }
   .rage-scenarios { grid-template-columns: 1fr; }
   .rage-scenario-btn { min-height: 0; }
+  .rage-risk-header { grid-template-columns: auto 1fr; }
+  .rage-risk-level { grid-column: 1 / -1; justify-self: start; }
 }
 
 .teacher-filter-label {

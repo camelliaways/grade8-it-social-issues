@@ -162,6 +162,28 @@
             <label class="rage-label" for="rage-rewrite-input">你的改寫</label>
             <textarea id="rage-rewrite-input" rows="5" maxlength="100" disabled placeholder="例如：我現在有點不舒服，希望我們可以把事情說清楚。" aria-describedby="rage-writing-tip rage-input-status"></textarea>
             <div class="rage-input-meta"><span id="rage-writing-tip">提示：描述事實、說出感受、提出希望。</span><span id="rage-char-count" class="rage-count">0 / 100</span></div>
+            <aside id="rage-risk-agent" class="rage-risk-agent is-idle" aria-labelledby="rage-risk-title">
+              <div class="rage-risk-header">
+                <span class="rage-risk-icon" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>
+                <div>
+                  <span class="rage-risk-kicker">AI 即時風險預警員</span>
+                  <h4 id="rage-risk-title">等待你輸入改寫內容</h4>
+                </div>
+                <span id="rage-risk-level" class="rage-risk-level">尚未分析</span>
+              </div>
+              <p id="rage-risk-summary" class="rage-risk-summary">系統會檢查侮辱、誹謗、恐嚇與公開個資等風險，並提供修改方向。</p>
+              <div id="rage-risk-findings" class="rage-risk-findings"></div>
+              <div class="rage-juvenile-notice">
+                <strong><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> 未滿 18 歲也可能要負法律責任</strong>
+                <p>12–18 歲屬法律上的「少年」。未滿 14 歲不處刑罰，不代表行為合法，仍可能由少年法院處理並負民事責任；14–18 歲具有刑事責任，只是依法得減輕其刑。侵害他人權利時，未成年人與法定代理人也可能負損害賠償責任。</p>
+                <div class="rage-law-links">
+                  <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0000001&flno=18" target="_blank" rel="noopener">刑法第18條</a>
+                  <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=C0010011&flno=2" target="_blank" rel="noopener">少年事件處理法第2條</a>
+                  <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=B0000001&flno=187" target="_blank" rel="noopener">民法第187條</a>
+                </div>
+              </div>
+              <p class="rage-legal-disclaimer">這是課堂風險提醒，不是犯罪判定或個案法律意見；實際責任仍由司法機關依情節認定。</p>
+            </aside>
             <p id="rage-input-status" class="rage-inline-status" role="status" aria-live="polite"></p>
             <button id="rage-submit-btn" class="action-btn rage-submit" type="button" disabled>分享到同班作品牆 <i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
           </article>

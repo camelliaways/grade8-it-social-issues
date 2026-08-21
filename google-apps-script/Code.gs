@@ -23,6 +23,13 @@ const PROGRESS_HEADERS = [
 const SCORE_HEADERS = ['班級', '座號', '姓名', '課程一成績', '課程二成績', '總成績', '完成狀態', '最後更新'];
 const RAGE_HEADERS = ['最後更新', '班級', '座號', '學生姓名', '情境', '改寫內容'];
 const RAGE_BLOCKED_WORDS = ['腦殘', '廢物', '垃圾', '智障', '白癡', '他媽', '靠北', '北七', '去死', '閉嘴', '賤人', '低能'];
+const RAGE_HIGH_RISK_PHRASES = [
+  '打死你', '殺了你', '殺掉你', '弄死你', '砍死你', '揍你', '堵你', '找人修理你',
+  '讓你消失', '燒你家', '放火', '你給我等著', '他偷東西', '他作弊', '他是詐騙',
+  '他騙錢', '他吸毒', '他犯罪', '她偷東西', '她作弊', '她是詐騙', '大家避雷',
+  '公布給大家', '貼到班群', '很廢', '爛透了', '沒用', '有病', '噁心', '可悲',
+  '不要臉', '智商有問題', '沒腦子'
+];
 
 /**
  * 在一份全新的 Google 試算表中建立繫結指令碼後，手動執行一次。
@@ -147,8 +154,9 @@ function saveRageResponse_(spreadsheet, p) {
   if (!classNum || !seatNum || !['A', 'B', 'C'].includes(caseId) || text.length < 5) {
     throw new Error('改寫投稿資料不完整。');
   }
-  if (RAGE_BLOCKED_WORDS.some(word => text.includes(word))) {
-    throw new Error('改寫內容仍含攻擊性用語，請調整後再投稿。');
+  const containsPersonalData = /09\d{8}|[A-Z][12]\d{8}|(?:路|街|巷|弄|號)\s*\d+/i.test(text);
+  if (RAGE_BLOCKED_WORDS.concat(RAGE_HIGH_RISK_PHRASES).some(word => text.includes(word)) || containsPersonalData) {
+    throw new Error('改寫內容仍含攻擊性、威脅、未經查證指控或個資風險，請調整後再投稿。');
   }
   const rosterEntry = findRosterEntry_(spreadsheet, classNum, seatNum);
   if (!rosterEntry) throw new Error('班級或座號不在啟用名冊中，請告知老師。');
