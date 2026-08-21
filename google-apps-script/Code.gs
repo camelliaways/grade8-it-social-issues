@@ -1,8 +1,11 @@
+const TARGET_SPREADSHEET_ID = '15mU9E0VqgxGss1mlj1U7D8UYdPxrZP01pREIWCpBhBA';
+
 const SHEETS = Object.freeze({
   roster: '學生名冊',
   submissions: '作答明細',
   progress: '學習進度',
   scores: '成績總表',
+  rage: '改寫作品牆',
   settings: '設定'
 });
 
@@ -18,13 +21,15 @@ const PROGRESS_HEADERS = [
 ];
 
 const SCORE_HEADERS = ['班級', '座號', '姓名', '課程一成績', '課程二成績', '總成績', '完成狀態', '最後更新'];
+const RAGE_HEADERS = ['最後更新', '班級', '座號', '學生姓名', '情境', '改寫內容'];
+const RAGE_BLOCKED_WORDS = ['腦殘', '廢物', '垃圾', '智障', '白癡', '他媽', '靠北', '北七', '去死', '閉嘴', '賤人', '低能'];
 
 /**
  * 在一份全新的 Google 試算表中建立繫結指令碼後，手動執行一次。
  * 執行紀錄會顯示教師檢視碼；請自行安全保存。
  */
 function setupWorkbook() {
-  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const spreadsheet = SpreadsheetApp.openById(TARGET_SPREADSHEET_ID);
   if (!spreadsheet) throw new Error('請從 Google 試算表的「擴充功能 → Apps Script」執行。');
 
   PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID', spreadsheet.getId());
@@ -54,6 +59,10 @@ function setupWorkbook() {
     scores.getRange(2, 4, Math.max(scores.getMaxRows() - 1, 1), 3).setNumberFormat('0"%"');
   }
 
+  const rage = getOrCreateSheet_(spreadsheet, SHEETS.rage);
+  rage.getRange(1, 1, 1, RAGE_HEADERS.length).setValues([RAGE_HEADERS]);
+  rage.setFrozenRows(1);
+
   const settings = getOrCreateSheet_(spreadsheet, SHEETS.settings);
   if (settings.getLastRow() === 0) {
     settings.getRange(1, 1, 4, 2).setValues([
@@ -78,6 +87,7 @@ function doGet(e) {
     const action = String(e && e.parameter && e.parameter.action || 'health');
     if (action === 'getRoster') return json_(getPublicRoster_());
     if (action === 'teacher') return getTeacherRecords_(e.parameter.key || '');
+    if (action === 'rageList') return json_({ ok: true, responses: getRageResponses_(e.parameter.classNum || '') });
     return json_({ ok: true, service: '光武國中資訊科技成果收件', version: 1 });
   } catch (error) {
     return json_({ ok: false, message: safeMessage_(error) });
@@ -90,7 +100,9 @@ function doPost(e) {
     lock.waitLock(20000);
     const p = e && e.parameter ? e.parameter : {};
     const action = String(p.action || '');
-    if (!['submit', 'checkpoint'].includes(action)) throw new Error('不支援的操作。');
+    if (!['submit', 'checkpoint', 'rageSubmit'].includes(action)) throw new Error('不支援的操作。');
+
+    if (action === 'rageSubmit') return saveRageResponse_(openWorkbook_(), p);
 
     const payload = validateSubmission_(p);
     const spreadsheet = openWorkbook_();
@@ -125,6 +137,46 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (_) {}
   }
+}
+
+function saveRageResponse_(spreadsheet, p) {
+  const classNum = normalizeClass_(p.classNum);
+  const seatNum = normalizeSeat_(p.seatNum);
+  const caseId = clean_(p.caseId, 10);
+  const text = clean_(p.text, 100);
+  if (!classNum || !seatNum || !['A', 'B', 'C'].includes(caseId) || text.length < 5) {
+    throw new Error('改寫投稿資料不完整。');
+  }
+  if (RAGE_BLOCKED_WORDS.some(word => text.includes(word))) {
+    throw new Error('改寫內容仍含攻擊性用語，請調整後再投稿。');
+  }
+  const rosterEntry = findRosterEntry_(spreadsheet, classNum, seatNum);
+  if (!rosterEntry) throw new Error('班級或座號不在啟用名冊中，請告知老師。');
+
+  const sheet = getOrCreateSheet_(spreadsheet, SHEETS.rage);
+  if (sheet.getLastRow() === 0) sheet.appendRow(RAGE_HEADERS);
+  let targetRow = 0;
+  if (sheet.getLastRow() >= 2) {
+    const rows = sheet.getRange(2, 2, sheet.getLastRow() - 1, 2).getDisplayValues();
+    const found = rows.findIndex(row => normalizeClass_(row[0]) === classNum && normalizeSeat_(row[1]) === seatNum);
+    if (found >= 0) targetRow = found + 2;
+  }
+  const values = [[new Date(), classNum, seatNum, rosterEntry.name, caseId, text]];
+  if (targetRow) sheet.getRange(targetRow, 1, 1, RAGE_HEADERS.length).setValues(values);
+  else sheet.appendRow(values[0]);
+  return json_({ ok: true });
+}
+
+function getRageResponses_(classValue) {
+  const classNum = normalizeClass_(classValue);
+  if (!classNum) return [];
+  const sheet = openWorkbook_().getSheetByName(SHEETS.rage);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, RAGE_HEADERS.length).getDisplayValues();
+  return rows
+    .filter(row => normalizeClass_(row[1]) === classNum)
+    .map(row => ({ timestamp: row[0], classNum: row[1], seatNum: row[2], caseId: row[4], text: row[5] }))
+    .sort((a, b) => Number(a.seatNum) - Number(b.seatNum));
 }
 
 function saveCheckpoint_(spreadsheet, payload, raw) {

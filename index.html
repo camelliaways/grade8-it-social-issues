@@ -96,6 +96,22 @@
             </div>
             <div class="card-progress-bar"><div id="c2-progress-fill" style="width: 0%"></div></div>
           </div>
+
+          <div class="course-card glass-card" id="card-rage-translator" role="button" tabindex="0"
+            onclick="rageTranslator.open()" onkeydown="if(event.key === 'Enter' || event.key === ' '){ event.preventDefault(); rageTranslator.open(); }">
+            <div class="card-image-banner">
+              <img src="assets/cyberbullying.jpg" alt="同學練習把衝動留言改寫成合宜訊息">
+            </div>
+            <div class="card-badge"><i class="fa-solid fa-comments"></i> 網路禮儀實作</div>
+            <div class="card-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <h3>爆氣翻譯研究室</h3>
+            <p>把容易引戰的句子改寫成有界線、有幽默感又不傷人的說法，完成後到同班作品牆看看大家的創意。</p>
+            <div class="card-meta">
+              <span class="card-duration"><i class="fa-regular fa-clock"></i> 約 8 分鐘</span>
+              <span class="card-status practice"><i class="fa-solid fa-users"></i> 同班共創</span>
+            </div>
+            <div class="card-progress-bar"><div class="practice-progress"></div></div>
+          </div>
         </div>
 
         <!-- Dashboard Achievements -->
@@ -125,6 +141,38 @@
               <div class="badge-desc">完成網路謠言查核挑戰</div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Rage Translator Activity -->
+      <section id="view-rage-translator" class="view-section">
+        <div class="rage-page-header">
+          <button class="back-btn" type="button" onclick="rageTranslator.close()"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 返回學習大廳</button>
+          <div>
+            <span class="rage-eyebrow">網路禮儀實作 · 先停一下，再好好說</span>
+            <h2><i class="fa-solid fa-wand-magic-sparkles text-cyan" aria-hidden="true"></i> 爆氣翻譯研究室</h2>
+            <p>不是忍住不說，而是把真正想表達的界線說清楚。作品只顯示班級與座號，不顯示姓名。</p>
+          </div>
+        </div>
+        <div class="rage-workspace">
+          <article class="rage-editor glass-card" aria-labelledby="rage-editor-title">
+            <div class="rage-section-heading"><span class="rage-step">01</span><div><h3 id="rage-editor-title">選一個情境，換個說法</h3><p>保留你的立場，拿掉羞辱和人身攻擊。</p></div></div>
+            <div id="rage-scenarios" class="rage-scenarios" role="group" aria-label="選擇改寫情境"></div>
+            <div class="rage-original" aria-live="polite"><span>原本想說</span><blockquote id="rage-original-text">請先選擇一個情境。</blockquote></div>
+            <label class="rage-label" for="rage-rewrite-input">你的改寫</label>
+            <textarea id="rage-rewrite-input" rows="5" maxlength="100" disabled placeholder="例如：我現在有點不舒服，希望我們可以把事情說清楚。" aria-describedby="rage-writing-tip rage-input-status"></textarea>
+            <div class="rage-input-meta"><span id="rage-writing-tip">提示：描述事實、說出感受、提出希望。</span><span id="rage-char-count" class="rage-count">0 / 100</span></div>
+            <p id="rage-input-status" class="rage-inline-status" role="status" aria-live="polite"></p>
+            <button id="rage-submit-btn" class="action-btn rage-submit" type="button" disabled>分享到同班作品牆 <i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+          </article>
+          <section class="rage-wall glass-card" aria-labelledby="rage-wall-title">
+            <div class="rage-wall-header">
+              <div class="rage-section-heading"><span class="rage-step">02</span><div><h3 id="rage-wall-title">同班作品牆</h3><p id="rage-wall-class">正在讀取班級…</p></div></div>
+              <button id="rage-refresh-btn" class="rage-refresh" type="button" aria-label="重新整理作品牆"><i class="fa-solid fa-rotate" aria-hidden="true"></i> 重新整理</button>
+            </div>
+            <div id="rage-wall-status" class="rage-wall-status" role="status" aria-live="polite">正在連線…</div>
+            <div id="rage-wall-grid" class="rage-wall-grid"></div>
+          </section>
         </div>
       </section>
 
@@ -973,5 +1021,6 @@
   <script src="course1.js"></script>
   <script src="course2.js"></script>
   <script src="app.js"></script>
+  <script src="rage-translator.js"></script>
 </body>
 </html>
