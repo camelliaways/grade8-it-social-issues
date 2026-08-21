@@ -191,7 +191,7 @@ function getTeacherRecords_(providedKey) {
     score: row[11],
     wrongAnswers: row[12],
     siteVersion: row[13],
-    percentage: Number(row[14]) || 0,
+    percentage: row[14] === '' ? null : Number(row[14]),
     questionResults: parseQuestionDetails_(row[15])
   }));
   return json_({ ok: true, records: records });

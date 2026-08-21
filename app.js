@@ -1093,7 +1093,10 @@ class App {
 
     // Update Overview Cards
     document.getElementById('stat-total-students').innerText = `${totalCount} 人次`;
-    const percentageValues = records.map(record => Number(record.percentage)).filter(value => Number.isFinite(value) && value >= 0);
+    const percentageValues = records
+      .filter(record => record.percentage !== null && record.percentage !== '')
+      .map(record => Number(record.percentage))
+      .filter(value => Number.isFinite(value) && value >= 0);
     const overallAvgCompletion = percentageValues.length
       ? Math.round(percentageValues.reduce((sum, value) => sum + value, 0) / percentageValues.length)
       : 0;
