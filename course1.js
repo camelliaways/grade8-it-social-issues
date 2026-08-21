@@ -217,6 +217,7 @@ class Course1 {
     this.scenarioIndex = 0;
     this.scenarioScore = 0;
     this.wrongScenarios = [];
+    this.scenarioAnswers = [];
     this.showScenario();
   }
 
@@ -261,6 +262,7 @@ class Course1 {
     const scen = this.scenarios[this.scenarioIndex];
     const selected = scen.options[optIdx];
     this.scenarioScore += selected.score;
+    this.scenarioAnswers.push({ selected: optIdx, correct: selected.score === 10 });
 
     const optionsContainer = document.getElementById('scen-options');
     optionsContainer.style.pointerEvents = 'none';
@@ -317,6 +319,7 @@ class Course1 {
     this.papaIndex = 0;
     this.papaCorrectCount = 0;
     this.papaGameAnswers = [];
+    this.papaSelections = [];
     this.wrongPapaCases = [];
     this.showPapaCase();
   }
@@ -337,6 +340,7 @@ class Course1 {
     const item = this.papaCases[this.papaIndex];
     const isCorrect = item.type === chosenType;
     this.papaGameAnswers.push(isCorrect);
+    this.papaSelections.push(chosenType);
     
     if (isCorrect) {
       this.papaCorrectCount++;
@@ -398,6 +402,7 @@ class Course1 {
     this.userMatchAnswers = {};
     this.wrongQuizMc = [];
     this.wrongMatchDetails = [];
+    this.quizAnswers = [];
     this.showQuizQuestion();
   }
 
@@ -441,6 +446,7 @@ class Course1 {
   selectQuizOption(optIdx) {
     const q = this.quizQuestions[this.quizIndex];
     const isCorrect = optIdx === q.correct;
+    this.quizAnswers.push({ selected: optIdx, correct: isCorrect });
     
     const optsContainer = document.getElementById('q-options');
     optsContainer.style.pointerEvents = 'none';
@@ -649,6 +655,43 @@ class Course1 {
       reports.push("連連看配對錯：" + this.wrongMatchDetails.join(', '));
     }
     return reports.join('; ') || "全部答對！";
+  }
+
+  getQuestionResults() {
+    const scenarioResults = this.scenarios.map((item, index) => ({
+      id: `c1-scenario-${index + 1}`,
+      label: item.title,
+      correct: Boolean(this.scenarioAnswers?.[index]?.correct),
+      selected: this.scenarioAnswers?.[index] ? String.fromCharCode(65 + this.scenarioAnswers[index].selected) : '',
+      correctAnswer: String.fromCharCode(65 + item.options.findIndex(option => option.score === 10))
+    }));
+    const papaResults = this.papaCases.map((item, index) => ({
+      id: `c1-papa-${index + 1}`,
+      label: `PAPA ${index + 1}：${item.text.slice(0, 28)}`,
+      correct: Boolean(this.papaGameAnswers?.[index]),
+      selected: this.papaSelections?.[index] || '',
+      correctAnswer: item.type
+    }));
+    const quizResults = this.quizQuestions.map((item, index) => ({
+      id: `c1-quiz-${index + 1}`,
+      label: item.question,
+      correct: Boolean(this.quizAnswers?.[index]?.correct),
+      selected: this.quizAnswers?.[index] ? String.fromCharCode(65 + this.quizAnswers[index].selected) : '',
+      correctAnswer: String.fromCharCode(65 + item.correct)
+    }));
+    const matchResults = this.matchPairs.map((item, index) => ({
+      id: `c1-match-${index + 1}`,
+      label: `法律配對 ${index + 1}：${item.text.slice(0, 28)}`,
+      correct: this.userMatchAnswers?.[item.id] === item.matchId,
+      selected: this.userMatchAnswers?.[item.id] || '',
+      correctAnswer: item.matchId
+    }));
+    return [...scenarioResults, ...papaResults, ...quizResults, ...matchResults];
+  }
+
+  getScorePercent() {
+    const results = this.getQuestionResults();
+    return Math.round(results.filter(item => item.correct).length / results.length * 100);
   }
 }
 

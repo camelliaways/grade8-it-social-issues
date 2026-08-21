@@ -309,6 +309,7 @@ class Course2 {
   initRumorBuster() {
     this.rumorIndex = 0;
     this.rumorAnswers = [];
+    this.rumorSelections = [];
     this.wrongRumorsList = [];
     this.showRumor();
   }
@@ -375,6 +376,7 @@ class Course2 {
     const r = this.rumors[this.rumorIndex];
     const isCorrect = r.type === type;
     this.rumorAnswers.push(isCorrect);
+    this.rumorSelections.push(type);
     if (!isCorrect) {
       this.wrongRumorsList.push(`謠言${this.rumorIndex + 1}(選了${type})`);
     }
@@ -532,6 +534,41 @@ class Course2 {
       reports.push("謠言判定錯：" + this.wrongRumorsList.join(', '));
     }
     return reports.join('; ') || "全部答對！";
+  }
+
+  getQuestionResults() {
+    const selectedNews = Array.from(this.selectedSentences || []).sort();
+    const correctNews = this.newsBiasedSentences.slice().sort();
+    const newsCorrect = selectedNews.length === correctNews.length && selectedNews.every((id, index) => id === correctNews[index]);
+    const rumorResults = this.rumors.map((item, index) => ({
+      id: `c2-rumor-${index + 1}`,
+      label: `謠言 ${index + 1}：${item.text.slice(0, 30)}`,
+      correct: Boolean(this.rumorAnswers?.[index]),
+      selected: this.rumorSelections?.[index] || '',
+      correctAnswer: item.type
+    }));
+    return [
+      {
+        id: 'c2-coffee-1',
+        label: '媒體立場：咖啡文章的訊息來源',
+        correct: this.selectedCoffeeOption === 1,
+        selected: String(this.selectedCoffeeOption || ''),
+        correctAnswer: '1'
+      },
+      {
+        id: 'c2-news-1',
+        label: '新聞偏頗：找出全部主觀立場字句',
+        correct: newsCorrect,
+        selected: selectedNews.join(','),
+        correctAnswer: correctNews.join(',')
+      },
+      ...rumorResults
+    ];
+  }
+
+  getScorePercent() {
+    const results = this.getQuestionResults();
+    return Math.round(results.filter(item => item.correct).length / results.length * 100);
   }
 }
 

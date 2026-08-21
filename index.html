@@ -565,6 +565,12 @@
           <span class="status-desc" id="connection-desc">尚未讀取教師資料。請先在 config.js 設定收件網址。</span>
           </div>
           <div class="toolbar-actions">
+            <label class="teacher-filter-label" for="teacher-class-filter">
+              班級
+              <select id="teacher-class-filter" onchange="app.processAnalytics()">
+                <option value="all">全部班級</option>
+              </select>
+            </label>
             <button class="action-btn btn-secondary" style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color);" onclick="app.sendTestRecord()">
               <i class="fa-solid fa-paper-plane text-cyan"></i> 測試傳送一筆成績
             </button>
@@ -589,7 +595,7 @@
           <div class="stat-card glass-card">
             <div class="stat-icon text-amber"><i class="fa-solid fa-award"></i></div>
             <div class="stat-info">
-              <span class="stat-label">全校平均通關率</span>
+              <span class="stat-label">已完成課程平均成績</span>
               <h3 id="stat-completion-rate">0%</h3>
             </div>
           </div>
@@ -627,6 +633,30 @@
             <div class="ranking-container" id="wrong-ranking-list">
               <div class="chart-empty-msg">暫無診斷數據</div>
             </div>
+          </div>
+        </div>
+
+        <div class="submission-table-card glass-card question-analysis-card">
+          <div>
+            <h3><i class="fa-solid fa-list-check text-cyan"></i> 每一題答題率</h3>
+            <p class="chart-subtitle">只統計已完成該課程的學生；可用上方班級選單切換全校或單班檢討。</p>
+          </div>
+          <div class="table-scroll-container">
+            <table class="submission-table question-rate-table">
+              <thead>
+                <tr>
+                  <th>課程</th>
+                  <th>題目</th>
+                  <th>作答人數</th>
+                  <th>答對人數</th>
+                  <th>答對率</th>
+                  <th>最常見錯誤答案</th>
+                </tr>
+              </thead>
+              <tbody id="question-rate-table-body">
+                <tr><td colspan="6" class="table-empty-cell">尚無逐題資料</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
 

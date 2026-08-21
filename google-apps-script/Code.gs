@@ -2,18 +2,22 @@ const SHEETS = Object.freeze({
   roster: '學生名冊',
   submissions: '作答明細',
   progress: '學習進度',
+  scores: '成績總表',
   settings: '設定'
 });
 
 const SUBMISSION_HEADERS = [
   '伺服器時間', '學生送出時間', '繳交編號', '學期', '課次', '班級', '座號',
-  '學生代碼', '學生姓名', '課程', '作答次數', '成績摘要', '答錯明細', '網站版本'
+  '學生代碼', '學生姓名', '課程', '作答次數', '成績摘要', '答錯明細', '網站版本',
+  '百分比成績', '逐題結果(JSON)'
 ];
 
 const PROGRESS_HEADERS = [
   '最後更新時間', '學生送出時間', '進度編號', '學期', '課次', '班級', '座號',
   '學生代碼', '學生姓名', '課程', '活動順序', '活動名稱', '課程進度', '狀態', '網站版本'
 ];
+
+const SCORE_HEADERS = ['班級', '座號', '姓名', '課程一成績', '課程二成績', '總成績', '完成狀態', '最後更新'];
 
 /**
  * 在一份全新的 Google 試算表中建立繫結指令碼後，手動執行一次。
@@ -33,14 +37,21 @@ function setupWorkbook() {
 
   const submissions = getOrCreateSheet_(spreadsheet, SHEETS.submissions);
   if (submissions.getLastRow() === 0) {
-    submissions.getRange(1, 1, 1, SUBMISSION_HEADERS.length).setValues([SUBMISSION_HEADERS]);
     submissions.setFrozenRows(1);
   }
+  submissions.getRange(1, 1, 1, SUBMISSION_HEADERS.length).setValues([SUBMISSION_HEADERS]);
 
   const progress = getOrCreateSheet_(spreadsheet, SHEETS.progress);
   if (progress.getLastRow() === 0) {
     progress.getRange(1, 1, 1, PROGRESS_HEADERS.length).setValues([PROGRESS_HEADERS]);
     progress.setFrozenRows(1);
+  }
+
+  const scores = getOrCreateSheet_(spreadsheet, SHEETS.scores);
+  if (scores.getLastRow() === 0) {
+    scores.getRange(1, 1, 1, SCORE_HEADERS.length).setValues([SCORE_HEADERS]);
+    scores.setFrozenRows(1);
+    scores.getRange(2, 4, Math.max(scores.getMaxRows() - 1, 1), 3).setNumberFormat('0"%"');
   }
 
   const settings = getOrCreateSheet_(spreadsheet, SHEETS.settings);
@@ -103,8 +114,10 @@ function doPost(e) {
       settings['學期'] || '', settings['課次'] || '',
       payload.classNum, payload.seatNum, `${payload.classNum}-${payload.seatNum}`,
       rosterEntry.name, payload.course, attempt, payload.score,
-      payload.wrongAnswers, payload.siteVersion
+      payload.wrongAnswers, payload.siteVersion, payload.percentage, payload.questionDetails
     ]);
+
+    updateScorebook_(spreadsheet, payload, rosterEntry.name);
 
     return json_({ ok: true, duplicate: false, submissionId: payload.submissionId, attempt: attempt });
   } catch (error) {
@@ -177,7 +190,9 @@ function getTeacherRecords_(providedKey) {
     attempt: row[10],
     score: row[11],
     wrongAnswers: row[12],
-    siteVersion: row[13]
+    siteVersion: row[13],
+    percentage: Number(row[14]) || 0,
+    questionResults: parseQuestionDetails_(row[15])
   }));
   return json_({ ok: true, records: records });
 }
@@ -191,13 +206,66 @@ function validateSubmission_(p) {
     course: clean_(p.course, 100),
     score: clean_(p.score, 500),
     wrongAnswers: clean_(p.wrongAnswers, 3000),
-    siteVersion: clean_(p.siteVersion, 60)
+    siteVersion: clean_(p.siteVersion, 60),
+    percentage: Math.max(0, Math.min(100, Number(p.percentage) || 0)),
+    questionDetails: cleanJson_(p.questionDetails, 12000)
   };
   if (!payload.submissionId || !payload.classNum || !payload.seatNum || !payload.course) {
     throw new Error('繳交資料不完整。');
   }
   if (!/^[-\w.]+$/.test(payload.submissionId)) throw new Error('繳交編號格式錯誤。');
   return payload;
+}
+
+function updateScorebook_(spreadsheet, payload, studentName) {
+  const sheet = spreadsheet.getSheetByName(SHEETS.scores);
+  if (!sheet) throw new Error('尚未建立成績總表，請重新執行 setupWorkbook。');
+
+  let targetRow = 0;
+  if (sheet.getLastRow() >= 2) {
+    const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getDisplayValues();
+    const foundIndex = rows.findIndex(row => normalizeClass_(row[0]) === payload.classNum && normalizeSeat_(row[1]) === payload.seatNum);
+    if (foundIndex >= 0) targetRow = foundIndex + 2;
+  }
+  if (!targetRow) targetRow = sheet.getLastRow() + 1;
+
+  const existing = targetRow <= sheet.getLastRow()
+    ? sheet.getRange(targetRow, 1, 1, SCORE_HEADERS.length).getValues()[0]
+    : ['', '', '', '', '', '', '', ''];
+  let course1 = existing[3] === '' ? '' : Number(existing[3]);
+  let course2 = existing[4] === '' ? '' : Number(existing[4]);
+  if (payload.course.includes('課程一')) course1 = payload.percentage;
+  if (payload.course.includes('課程二')) course2 = payload.percentage;
+  const completedScores = [course1, course2].filter(value => value !== '');
+  const overall = completedScores.length
+    ? Math.round(completedScores.reduce((sum, value) => sum + Number(value), 0) / completedScores.length)
+    : '';
+  const status = completedScores.length === 2 ? '兩門皆完成' : payload.course.includes('課程一') ? '已完成課程一' : '已完成課程二';
+
+  sheet.getRange(targetRow, 1, 1, SCORE_HEADERS.length).setValues([[
+    payload.classNum, payload.seatNum, studentName, course1, course2, overall, status, new Date()
+  ]]);
+  sheet.getRange(targetRow, 4, 1, 3).setNumberFormat('0"%"');
+}
+
+function parseQuestionDetails_(value) {
+  try {
+    const parsed = JSON.parse(String(value || '[]'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function cleanJson_(value, maxLength) {
+  const text = String(value || '').slice(0, maxLength);
+  if (!text) return '[]';
+  try {
+    const parsed = JSON.parse(text);
+    return JSON.stringify(Array.isArray(parsed) ? parsed : []);
+  } catch (_) {
+    throw new Error('逐題結果格式錯誤。');
+  }
 }
 
 function findRosterEntry_(spreadsheet, classNum, seatNum) {

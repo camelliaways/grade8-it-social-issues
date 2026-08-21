@@ -18,7 +18,7 @@ class App {
       name: ''
     };
 
-    this.siteVersion = 'gwjh-2026-v2';
+    this.siteVersion = 'gwjh-2026-v3';
     this.pendingSubmissionKey = 'gwjh_pending_submissions_v1';
     this.sectionNames = {
       1: ['實戰情境挑戰', 'PAPA 分類挑戰', '單元評量'],
@@ -328,7 +328,7 @@ class App {
   // -----------------------------------------------------------
   // GOOGLE SHEET SUBMISSION LOGIC
   // -----------------------------------------------------------
-  submitToGoogleSheets(courseName, scoreDetail, wrongAnswers = "") {
+  submitToGoogleSheets(courseName, scoreDetail, wrongAnswers = "", percentage = "", questionResults = []) {
     const settings = this.googleSheetsSettings;
     
     // If WebApp URL is default, log mock result in console
@@ -352,6 +352,8 @@ class App {
       course: courseName,
       score: scoreDetail,
       wrongAnswers,
+      percentage: String(percentage),
+      questionDetails: JSON.stringify(questionResults),
       siteVersion: this.siteVersion
     };
     this.queueSubmission(payload);
@@ -587,10 +589,14 @@ class App {
         const scenarioScore = course1.scenarioScore;
         const papaCorrect = course1.papaCorrectCount;
         const wrongList = course1.getWrongAnswersReport();
+        const percentage = course1.getScorePercent();
+        const questionResults = course1.getQuestionResults();
         this.submitToGoogleSheets(
           "課程一：社會議題與安全防護", 
-          `情境得分: ${scenarioScore}/70, PAPA遊戲答對: ${papaCorrect}/8`,
-          wrongList
+          `成績: ${percentage}%, 情境得分: ${scenarioScore}/70, PAPA遊戲答對: ${papaCorrect}/8`,
+          wrongList,
+          percentage,
+          questionResults
         );
       }
     } else if (courseId === 2) {
@@ -611,10 +617,14 @@ class App {
         // Auto submit Course 2 score
         const rumorCorrect = course2.rumorAnswers.filter(Boolean).length;
         const wrongList = course2.getWrongAnswersReport();
+        const percentage = course2.getScorePercent();
+        const questionResults = course2.getQuestionResults();
         this.submitToGoogleSheets(
           "課程二：媒體識讀與真偽查核", 
-          `謠言答對: ${rumorCorrect}/4`,
-          wrongList
+          `成績: ${percentage}%, 謠言答對: ${rumorCorrect}/4`,
+          wrongList,
+          percentage,
+          questionResults
         );
       }
     }
@@ -969,9 +979,15 @@ class App {
   }
 
   processAnalytics() {
-    if (!this.submissionRecords || this.submissionRecords.length === 0) return;
+    if (!this.submissionRecords || this.submissionRecords.length === 0) {
+      this.renderQuestionRates([]);
+      return;
+    }
 
-    const records = this.submissionRecords;
+    this.populateTeacherClassFilter();
+    const selectedClass = document.getElementById('teacher-class-filter')?.value || 'all';
+    const filteredRecords = this.submissionRecords.filter(record => selectedClass === 'all' || String(record.classNum) === selectedClass);
+    const records = this.getLatestCourseRecords(filteredRecords);
     const totalCount = records.length;
 
     let scenarioTotalScore = 0;
@@ -1077,9 +1093,11 @@ class App {
 
     // Update Overview Cards
     document.getElementById('stat-total-students').innerText = `${totalCount} 人次`;
-    // Completion rate = average of progress pct (for simulation, let's show overall average completion)
-    const overallAvgCompletion = Math.round((avgPapaVal + avgRumorVal) / 2);
-    document.getElementById('stat-completion-rate').innerText = `${overallAvgCompletion || 85}%`;
+    const percentageValues = records.map(record => Number(record.percentage)).filter(value => Number.isFinite(value) && value >= 0);
+    const overallAvgCompletion = percentageValues.length
+      ? Math.round(percentageValues.reduce((sum, value) => sum + value, 0) / percentageValues.length)
+      : 0;
+    document.getElementById('stat-completion-rate').innerText = `${overallAvgCompletion}%`;
     document.getElementById('stat-avg-scenario').innerText = `${avgScen} 分`;
     document.getElementById('stat-avg-papa').innerText = `${papaCount > 0 ? Math.round(papaTotalCorrect / papaCount) : 0} / 8 題`;
 
@@ -1154,6 +1172,91 @@ class App {
       `;
       tableBody.appendChild(tr);
     });
+
+    this.renderQuestionRates(records);
+  }
+
+  populateTeacherClassFilter() {
+    const select = document.getElementById('teacher-class-filter');
+    if (!select || select.options.length > 1) return;
+    for (let classNum = 801; classNum <= 818; classNum++) {
+      const option = document.createElement('option');
+      option.value = String(classNum);
+      option.textContent = `${classNum} 班`;
+      select.appendChild(option);
+    }
+  }
+
+  getLatestCourseRecords(records) {
+    const latest = new Map();
+    records.forEach(record => {
+      const key = `${record.classNum}-${record.seatNum}-${record.course}`;
+      latest.set(key, record);
+    });
+    return Array.from(latest.values());
+  }
+
+  renderQuestionRates(records) {
+    const body = document.getElementById('question-rate-table-body');
+    if (!body) return;
+    const stats = new Map();
+    records.forEach(record => {
+      (record.questionResults || []).forEach(result => {
+        if (!stats.has(result.id)) {
+          stats.set(result.id, {
+            course: record.course,
+            label: result.label,
+            total: 0,
+            correct: 0,
+            wrongSelections: {}
+          });
+        }
+        const item = stats.get(result.id);
+        item.total++;
+        if (result.correct) item.correct++;
+        else {
+          const selected = result.selected || '未作答';
+          item.wrongSelections[selected] = (item.wrongSelections[selected] || 0) + 1;
+        }
+      });
+    });
+
+    const rows = Array.from(stats.values()).sort((a, b) => {
+      const rateA = a.total ? a.correct / a.total : 0;
+      const rateB = b.total ? b.correct / b.total : 0;
+      return rateA - rateB;
+    });
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="6" class="table-empty-cell">尚無新版逐題資料；學生完成課程後會自動出現。</td></tr>';
+      return;
+    }
+
+    body.innerHTML = rows.map(item => {
+      const rate = item.total ? Math.round(item.correct / item.total * 100) : 0;
+      const commonWrong = Object.entries(item.wrongSelections).sort((a, b) => b[1] - a[1])[0];
+      const commonWrongText = commonWrong ? `${commonWrong[0]}（${commonWrong[1]}人）` : '—';
+      const shortCourse = item.course.includes('課程一') ? '課程一' : '課程二';
+      return `
+        <tr>
+          <td><span class="badge badge-outline">${shortCourse}</span></td>
+          <td class="question-label-cell">${this.escapeHtml(item.label)}</td>
+          <td>${item.total}</td>
+          <td>${item.correct}</td>
+          <td>
+            <div class="accuracy-cell">
+              <strong>${rate}%</strong>
+              <span class="accuracy-track"><span style="width:${rate}%"></span></span>
+            </div>
+          </td>
+          <td>${this.escapeHtml(commonWrongText)}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>'"]/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    })[char]);
   }
 
   sendTestRecord() {
