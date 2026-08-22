@@ -7,7 +7,7 @@ class RageTranslator {
       B: { icon: '📚', title: '分組同學沒做事', short: '報告擺爛', original: '你真的很廢，什麼都不做只會裝死。' },
       C: { icon: '💬', title: '朋友已讀不回', short: '訊息沒回', original: '一直已讀不回是怎樣？你到底有沒有禮貌？' }
     };
-    this.blockedWords = ['腦殘', '廢物', '垃圾', '智障', '白癡', '他媽', '靠北', '北七', '去死', '閉嘴', '賤人', '低能'];
+    this.blockedWords = ['腦殘', '廢物', '垃圾', '智障', '白癡', '白痴', '他媽', '靠北', '北七', '去死', '閉嘴', '賤人', '低能'];
     this.legalRules = [
       {
         id: 'threat', level: 'high', title: '可能涉及恐嚇危害安全', law: '刑法第305條',
