@@ -2,6 +2,10 @@ class RageTranslator {
   constructor() {
     this.selectedCase = '';
     this.pollTimer = null;
+    this.aiTimer = null;
+    this.aiRequestId = 0;
+    this.aiResult = null;
+    this.aiCheckedText = '';
     this.scenarios = {
       A: { icon: '🎮', title: '遊戲隊友失誤', short: '連續送頭', original: '隊友是腦殘嗎？不會玩就不要玩！' },
       B: { icon: '📚', title: '分組同學沒做事', short: '報告擺爛', original: '你真的很廢，什麼都不做只會裝死。' },
@@ -49,7 +53,12 @@ class RageTranslator {
 
   init() {
     this.renderScenarioButtons();
-    document.getElementById('rage-rewrite-input')?.addEventListener('input', () => this.validate());
+    document.getElementById('rage-rewrite-input')?.addEventListener('input', () => {
+      this.aiResult = null;
+      this.aiCheckedText = '';
+      this.validate();
+      this.scheduleAiAnalysis();
+    });
     document.getElementById('rage-submit-btn')?.addEventListener('click', () => this.submit());
     document.getElementById('rage-refresh-btn')?.addEventListener('click', () => this.loadWall());
   }
@@ -95,6 +104,7 @@ class RageTranslator {
     input.disabled = false;
     input.focus();
     this.validate();
+    this.scheduleAiAnalysis();
   }
 
   validate() {
@@ -103,13 +113,69 @@ class RageTranslator {
     const submit = document.getElementById('rage-submit-btn');
     const text = input.value.trim();
     document.getElementById('rage-char-count').textContent = `${input.value.length} / 100`;
-    const analysis = this.analyzeLegalRisk(text);
+    const localAnalysis = this.analyzeLegalRisk(text);
+    const aiAnalysis = this.aiCheckedText === text ? this.aiResult : null;
+    const analysis = aiAnalysis?.blocked ? this.mergeAiFinding(localAnalysis, aiAnalysis) : localAnalysis;
     this.renderRiskAnalysis(text, analysis);
     if (!this.selectedCase) status.textContent = '請先選擇一個情境。';
     else if (text.length > 0 && text.length < 5) status.textContent = '再多寫一點，至少需要 5 個字。';
     else if (analysis.blocked) status.textContent = '風險預警員偵測到可能傷害他人或涉及法律風險的內容，請先修改再分享。';
     else status.textContent = '';
     submit.disabled = !this.selectedCase || text.length < 5 || analysis.blocked;
+  }
+
+  mergeAiFinding(localAnalysis, aiResult) {
+    const finding = {
+      id: 'ai-semantic',
+      level: aiResult.level === 'high' ? 'high' : 'caution',
+      title: aiResult.title || 'AI 偵測到隱含的人身攻擊',
+      law: 'AI 語意提醒',
+      advice: aiResult.suggestion || '請改成描述具體行為、自己的感受與希望對方怎麼做。'
+    };
+    const findings = [...localAnalysis.findings, finding];
+    return {
+      level: findings.some(item => item.level === 'high') ? 'high' : 'caution',
+      blocked: true,
+      findings
+    };
+  }
+
+  scheduleAiAnalysis() {
+    clearTimeout(this.aiTimer);
+    const text = document.getElementById('rage-rewrite-input')?.value.trim() || '';
+    if (!this.selectedCase || text.length < 5 || this.analyzeLegalRisk(text).blocked) return;
+    const requestId = ++this.aiRequestId;
+    this.aiTimer = setTimeout(() => this.runAiAnalysis(text, requestId), 800);
+  }
+
+  async runAiAnalysis(text, requestId) {
+    const settings = app.googleSheetsSettings;
+    if (!settings || settings.webAppUrl === 'YOUR_APPS_SCRIPT_URL_HERE') return;
+    document.getElementById('rage-risk-title').textContent = 'AI 正在理解整句語意…';
+    document.getElementById('rage-risk-level').textContent = '分析中';
+    document.getElementById('rage-risk-summary').textContent = '只傳送這次輸入的句子，不含姓名、班級或座號；停筆後才會分析。';
+    try {
+      const params = new URLSearchParams({
+        action: 'rageAnalyze',
+        text,
+        _: Date.now()
+      });
+      const response = await fetch(`${settings.webAppUrl}?${params}`);
+      const data = await response.json();
+      const currentText = document.getElementById('rage-rewrite-input').value.trim();
+      if (requestId !== this.aiRequestId || currentText !== text) return;
+      if (!data.ok || !data.enabled) {
+        this.aiResult = null;
+        this.aiCheckedText = '';
+        this.validate();
+        return;
+      }
+      this.aiResult = data.analysis;
+      this.aiCheckedText = text;
+      this.validate();
+    } catch (_) {
+      if (requestId === this.aiRequestId) this.validate();
+    }
   }
 
   analyzeLegalRisk(text) {
@@ -154,12 +220,16 @@ class RageTranslator {
       heading.textContent = item.title;
       const detail = document.createElement('p');
       detail.append(`${item.advice} 參考：`);
-      const link = document.createElement('a');
-      link.href = item.url;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.textContent = item.law;
-      detail.appendChild(link);
+      if (item.url) {
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = item.law;
+        detail.appendChild(link);
+      } else {
+        detail.append(item.law);
+      }
       finding.append(heading, detail);
       return finding;
     }));

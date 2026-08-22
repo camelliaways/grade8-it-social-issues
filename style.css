@@ -2271,6 +2271,8 @@ body {
 .rage-risk-finding strong { display: block; color: var(--text-primary); font-size: 0.82rem; }
 .rage-risk-finding p { margin-top: 0.2rem; color: var(--text-secondary); font-size: 0.76rem; }
 .rage-risk-finding a, .rage-law-links a { color: var(--cyan); text-decoration: underline; text-underline-offset: 2px; }
+.rage-ai-privacy { margin-top: 0.75rem; color: var(--text-muted); font-size: 0.72rem; line-height: 1.55; }
+.rage-ai-privacy i { margin-right: 0.35rem; color: var(--teal); }
 .rage-juvenile-notice { margin-top: 0.85rem; padding: 0.8rem; border-radius: 8px; background: rgba(var(--cyan-rgb), 0.06); }
 .rage-juvenile-notice strong { color: var(--cyan); font-size: 0.82rem; }
 .rage-juvenile-notice p { margin-top: 0.35rem; color: var(--text-secondary); font-size: 0.76rem; line-height: 1.65; }
